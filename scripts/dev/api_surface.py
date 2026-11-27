@@ -107,19 +107,60 @@ def report(snapshots: Path, only: set[str]) -> tuple[list[str], int]:
     return lines, private
 
 
+def private_lines(lines: list[str]) -> list[str]:
+    """The ``private names`` sections of a report that list at least one name."""
+    kept: list[str] = []
+    keep = False
+    for line in lines:
+        if line.startswith("## "):
+            keep = "private names imported" in line and not line.split(": ")[1].startswith("0 ")
+        if keep:
+            kept.append(line)
+    return kept
+
+
+def used_report(snapshots: Path, only: set[str]) -> list[str]:
+    """Per package and module, the names siblings import and which repos import them (``tests`` if only tests do)."""
+    defined, uses = survey(snapshots)
+    lines = []
+    for repo, symbols in defined.items():
+        if only and repo not in only:
+            continue
+        by_name: dict[str, dict[str, set[str]]] = defaultdict(lambda: defaultdict(set))
+        for importer, tree, module, name in uses:
+            if module in symbols:
+                by_name[module][name].add(f"{importer} tests" if tree == "tests" else importer)
+        lines.append(f"## {repo}: {sum(map(len, by_name.values()))} names used by siblings")
+        for module in sorted(by_name):
+            names = by_name[module]
+            lines.append(f"  {module}: " + ", ".join(
+                f"{name} ({', '.join(sorted(names[name], key=lambda who: (who.endswith(' tests'), who)))})"
+                for name in sorted(names)
+            ))
+    return lines
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--root", type=Path, default=Path.cwd(), help="workspace root (default: cwd)")
     parser.add_argument("--dest", type=Path, default=Path("build/review"), help="snapshot directory (default: build/review)")
     parser.add_argument("--repo", action="append", default=[], help="report only this package (repeatable)")
     parser.add_argument("--fail-on-private", action="store_true", help="exit 1 if a sibling imports a private name")
+    parser.add_argument("--quiet", action="store_true", help="print only the packages whose private names siblings import")
+    parser.add_argument("--used", action="store_true", help="list the names siblings import and who imports them, instead of the unused ones")
     args = parser.parse_args(argv)
     snapshots = (args.root.resolve() / args.dest).resolve()
     if not snapshots.is_dir():
         print(f"no snapshots in {snapshots}; run snapshot.py --dest {args.dest} --execute", file=sys.stderr)
         return 2
+    if args.used:
+        print("\n".join(used_report(snapshots, set(args.repo))))
+        return 0
     lines, private = report(snapshots, set(args.repo))
-    print("\n".join(lines))
+    if args.quiet:
+        lines = private_lines(lines)
+    if lines:
+        print("\n".join(lines))
     return int(args.fail_on_private and private > 0)
 
 
