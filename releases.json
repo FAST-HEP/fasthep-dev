@@ -7,8 +7,8 @@
     "curator": {"dist": "fasthep-curator", "version": "2026.12.2"},
     "render": {"dist": "fasthep-render", "version": "2026.12.2"},
     "cli": {"dist": "fasthep-cli", "version": "2026.12.1"},
-    "workshop": {"dist": "fasthep-workshop", "version": "2026.12.1"},
-    "fasthep": {"dist": "fasthep", "version": "2026.12.1"}
+    "workshop": {"dist": "fasthep-workshop", "version": "2026.12.2"},
+    "fasthep": {"dist": "fasthep", "version": "2026.12.2"}
   },
   "order": ["toolbench", "flow", "distributed", "carpenter", "curator", "render", "cli", "workshop", "fasthep"]
 }
