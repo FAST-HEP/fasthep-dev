@@ -197,8 +197,7 @@ def collect_profiles(package_root: Path, workspace_root: Path) -> list[dict[str,
                 "path": rel(path, workspace_root),
                 "name": path.stem,
                 "registry_sections": sorted(extract_registry_entries(data)),
-                "has_execution_hooks": isinstance(data, dict)
-                and "execution_hooks" in data,
+                "has_hooks": isinstance(data, dict) and "hooks" in data,
             }
         )
     return profiles
@@ -372,8 +371,8 @@ def render_profile_index(profiles_by_package: dict[str, list[dict[str, Any]]]) -
             bits: list[str] = []
             if profile["registry_sections"]:
                 bits.append("registry: " + ", ".join(profile["registry_sections"]))
-            if profile["has_execution_hooks"]:
-                bits.append("execution_hooks")
+            if profile["has_hooks"]:
+                bits.append("hooks")
             suffix = f" ({'; '.join(bits)})" if bits else ""
             lines.append(f"- `{profile['name']}` — `{profile['path']}`{suffix}")
         lines.append("")
