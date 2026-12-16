@@ -1,8 +1,8 @@
 {
   "packages": {
-    "toolbench": {"dist": "fasthep-toolbench", "version": "2026.12.1"},
-    "flow": {"dist": "fasthep-flow", "version": "2026.12.2"},
-    "distributed": {"dist": "fasthep-distributed", "version": "2026.12.2"},
+    "toolbench": {"dist": "fasthep-toolbench", "version": "2026.12.3"},
+    "flow": {"dist": "fasthep-flow", "version": "2026.12.3"},
+    "distributed": {"dist": "fasthep-distributed", "version": "2026.12.3"},
     "carpenter": {"dist": "fasthep-carpenter", "version": "2026.12.2"},
     "curator": {"dist": "fasthep-curator", "version": "2026.12.2"},
     "render": {"dist": "fasthep-render", "version": "2026.12.2"},
