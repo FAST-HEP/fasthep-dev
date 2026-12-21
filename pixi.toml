@@ -78,6 +78,7 @@ update-submodules = "git submodule update --remote --recursive"
 init-submodules = "git submodule update --init --recursive"
 repo-index = "python scripts/dev/repo_index.py"
 git-status = "python scripts/dev/git-status-summary.py"
+htcondor-preflight = "python scripts/dev/htcondor_preflight.py"
 
 release-plan = "python scripts/release/print_release_plan.py releases.json"
 release-check = "python scripts/release/check_release.py releases.json"
